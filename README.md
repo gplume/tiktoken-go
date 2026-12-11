@@ -10,6 +10,25 @@ This is a port of the original [tiktoken](https://github.com/openai/tiktoken).
 
 # Usage
 
+## Offline Qwen reasoning counts
+
+Construct the tokenizer once and reuse it for ordinary UTF-8 reasoning blocks.
+The Qwen4 vocabulary ships with this fork. Construction requires no network or cache.
+
+```go
+qwen, err := tiktoken.NewQwen4()
+if err != nil {
+    return err
+}
+count := qwen.Count(text)                               // exact Qwen4 ordinary-text count
+estimate := qwen.EstimateQwen35And38Conservative(text) // provisional Qwen3.5 / Qwen3.8 estimate
+```
+
+`qwen.EncodeOrdinary(text)` returns the Qwen4 token IDs. Count each reasoning
+block separately when the serving contract preserves block boundaries. Literal
+special-token spellings are ordinary text. The estimate can undercount repeated
+Qwen3-specific merges. [Qualification and model asset provenance](doc/qwen.md).
+
 ## Install
 
 ```bash

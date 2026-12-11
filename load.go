@@ -89,17 +89,25 @@ func loadTiktokenBpe(tiktokenBpeFile string) (map[string]int, error) {
 		return nil, err
 	}
 
+	return parseTiktokenBPE(string(contents))
+}
+
+func parseTiktokenBPE(contents string) (map[string]int, error) {
 	bpeRanks := make(map[string]int)
-	for _, line := range strings.Split(string(contents), "\n") {
+	for i, line := range strings.Split(contents, "\n") {
+		line = strings.TrimSuffix(line, "\r")
 		if line == "" {
 			continue
 		}
-		parts := strings.Split(line, " ")
-		token, err := base64.StdEncoding.DecodeString(parts[0])
+		piece, value, ok := strings.Cut(line, " ")
+		if !ok {
+			return nil, fmt.Errorf("missing BPE rank on line %d", i+1)
+		}
+		token, err := base64.StdEncoding.DecodeString(piece)
 		if err != nil {
 			return nil, err
 		}
-		rank, err := strconv.Atoi(parts[1])
+		rank, err := strconv.Atoi(value)
 		if err != nil {
 			return nil, err
 		}
